@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .result-item strong {
+            color: #333;
+        }
+
+        .result-item .value {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .grade-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Mumo's Student Grade Calculator</h1>
+        
+        <form id="gradeForm">
+            <div class="form-group">
+                <label for="english">English Marks:</label>
+                <input type="number" id="english" min="0" max="100" required>
+                <div class="error" id="englishError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="math">Math Marks:</label>
+                <input type="number" id="math" min="0" max="100" required>
+                <div class="error" id="mathError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="science">Science Marks:</label>
+                <input type="number" id="science" min="0" max="100" required>
+                <div class="error" id="scienceError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="swahili">Swahili Marks:</label>
+                <input type="number" id="swahili" min="0" max="100" required>
+                <div class="error" id="swahiliError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="social">Social Studies Marks:</label>
+                <input type="number" id="social" min="0" max="100" required>
+                <div class="error" id="socialError"></div>
+
+            <button type="submit">Calculate Grade</button>
+        </form>
+
+        <div class="result" id="result">
+            <div class="result-item">
+                <strong>Total Marks (5 subjects):</strong>
+                <span class="value" id="totalMarks"></span>
+            </div>
+            <div class="result-item">
+                <strong>Average Marks:</strong>
+                <span class="value" id="averageMarks"></span>
+            </div>
+            <div class="grade-display" id="gradeDisplay"></div>
+        </div>
+    </div>
+
+    <script>
+        const gradeForm = document.getElementById('gradeForm');
+        const resultDiv = document.getElementById('result');
+
+        gradeForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const english = document.getElementById('english').value;
+            const math = document.getElementById('math').value;
+            const science = document.getElementById('science').value;
+            const swahili = document.getElementById('swahili').value;
+
+            // Clear previous errors
+            document.querySelectorAll('.error').forEach(error => error.classList.remove('show'));
+
+            // Validate inputs
+            if (!english || !math || !science || !swahili) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            try {
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        english: parseInt(english),
+                        math: parseInt(math),
+                        science: parseInt(science),
+                        swahili: parseInt(swahili)
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Display results
+                    document.getElementById('totalMarks').textContent = data.total;
+                    document.getElementById('averageMarks').textContent = data.average;
+                    document.getElementById('gradeDisplay').textContent = `Grade: ${data.grade}`;
+
+                    resultDiv.classList.add('show');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error calculating grade: ' + error);
+            }
+        });
+    </script>
+</body>
+</html>
